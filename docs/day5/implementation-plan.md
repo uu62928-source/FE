@@ -529,6 +529,35 @@ localStorageのstorage境界だけを実装してください。
 最後に次のチャンクを提案して
 ```
 
+## 実装チャンク6
+
+```text
+最後に次のチャンクを提案して
+次はUI実装へ進む前に、最小のReact + TypeScript開発環境を用意してください。
+
+対象：
+- package.json
+- tsconfig.json
+- Vite設定
+- Reactエントリポイント
+- 最小App
+- npm scripts
+
+方針：
+- まだ本格UIは作らない
+- useReadingMemosを画面に接続する前段階として、ビルド・型チェック・テストを実行できる土台を作る
+- TypeScript strictを有効にする
+- exactOptionalPropertyTypes と noUncheckedIndexedAccess を有効にする
+- 既存のreading-memosソースが型チェックできる状態にする
+最後に次のチャンクを提案して
+```
+
+## 実装チャンク7
+
+```text
+最後に次のチャンクを提案して
+```
+
 ## 実装前の確認
 
 - [ ] 型とForm値の境界を説明できる

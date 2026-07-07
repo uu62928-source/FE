@@ -28,9 +28,15 @@ export {
   READING_MEMOS_STORAGE_KEY,
   saveReadingMemos,
 } from './storage'
+export { useReadingMemos } from './useReadingMemos'
 export type { CreateReadingMemoContext, UpdateReadingMemoContext } from './domain'
 export type { ParseReadingMemoFormResult } from './form'
 export type { ReadingMemoStorage, ReadingMemoStorageArea } from './storage'
+export type {
+  AsyncState,
+  UseReadingMemosOptions,
+  UseReadingMemosResult,
+} from './useReadingMemos'
 export type {
   CreateReadingMemoInput,
   Rating,

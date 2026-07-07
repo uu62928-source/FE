@@ -10,6 +10,13 @@ export {
   parseReadingMemoForm,
   validateReadingMemoForm,
 } from './form'
+export {
+  createReadingMemo,
+  deleteReadingMemo,
+  sortReadingMemosByUpdatedAt,
+  updateReadingMemo,
+} from './domain'
+export type { CreateReadingMemoContext, UpdateReadingMemoContext } from './domain'
 export type { ParseReadingMemoFormResult } from './form'
 export type {
   CreateReadingMemoInput,

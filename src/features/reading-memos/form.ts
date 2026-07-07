@@ -6,7 +6,6 @@ import type {
   ReadingMemoFormValues,
   ReadingStatus,
   Tag,
-  UpdateReadingMemoInput,
 } from './types'
 
 type ParseReadingMemoFormSuccess = {
@@ -33,7 +32,7 @@ export const normalizeTags = (tagsText: string): Tag[] => {
       continue
     }
 
-    const normalizedKey = trimmedTag.toLocaleLowerCase()
+    const normalizedKey = trimmedTag.toLowerCase()
 
     if (!uniqueTags.has(normalizedKey)) {
       uniqueTags.set(normalizedKey, trimmedTag)
@@ -100,7 +99,7 @@ export const parseReadingMemoForm = (
     }
   }
 
-  const data: CreateReadingMemoInput & UpdateReadingMemoInput = {
+  const data: CreateReadingMemoInput = {
     title: values.title.trim(),
     status: values.status,
     tags: normalizeTags(values.tagsText),

@@ -409,7 +409,7 @@ UIへ進む前に、型、validation、domain logic、storage境界を固める�
 9. test
 10. Codexレビュー
 
-## 最初の実装チャンク
+## 実装チャンク1
 
 最初にCodexへ依頼する範囲は、UIを含めない。
 
@@ -435,7 +435,7 @@ Domain型、Form型、定数、タグ正規化、validation、Form値からCreat
 まだReactコンポーネント、hook、localStorageは実装しないでください。
 ```
 
-## 次の実装チャンク
+## 実装チャンク2
 
 ```text
 次はまだUI、hook、localStorageには進まず、
@@ -453,6 +453,28 @@ Domain操作だけを実装してください。
 - deleteReadingMemoは指定idを除外する
 - sortReadingMemosByUpdatedAtはupdatedAtの新しい順に並べる
 - テストしやすいようにid生成と現在時刻は外から渡せるようにする
+- Reactコンポーネント、hook、localStorageはまだ実装しないでください。
+```
+
+## 実装チャンク3
+
+```text
+次はまだUI、hook、localStorageには進まず、
+検索・絞り込み・派生データだけを実装してください。
+
+対象：
+- ReadingMemoFilters
+- filterReadingMemos
+- getAvailableTags
+- getReadingStatusCounts
+
+方針：
+- keywordはtitle、author、noteを対象にする
+- keyword検索は大文字小文字を区別しない
+- statusは'all'またはReadingStatusで絞り込む
+- tagは'all'またはTagで絞り込む
+- getAvailableTagsは重複なしのタグ一覧を返す
+- getReadingStatusCountsは読書状態ごとの件数を返す
 - Reactコンポーネント、hook、localStorageはまだ実装しないでください。
 ```
 

@@ -1,0 +1,445 @@
+# 5日目 実装計画
+
+テーマ：優先順位に沿って最小機能から実装する
+
+関連資料：[ドキュメント案内](./README.md) / [要件整理](./requirements.md) / [設計メモ](./design.md) / [学習ガイド](./study-guide.md) / [学習ノート](./learning-notes.md) / [振り返り](./retrospective.md)
+
+## 目的
+
+読書メモアプリを一度に全部作らず、依存関係が小さい順に実装する。
+
+UIへ進む前に、型、validation、domain logic、storage境界を固める。これにより、Codexへ依頼する単位を小さくし、生成コードをレビューしやすくする。
+
+## 実装優先順位
+
+## P0: 土台
+
+### 1. Domain型を定義する
+
+対象：
+
+- `ReadingMemo`
+- `ReadingMemoId`
+- `ReadingStatus`
+- `Rating`
+- `Tag`
+
+完了条件：
+
+- 読書メモの検証済みデータを表す型がある
+- 読書状態と評価がunion型で表現されている
+- 入力途中の値がDomain型に入っていない
+
+### 2. Form型を定義する
+
+対象：
+
+- `ReadingMemoFormValues`
+- `ReadingMemoFormErrors`
+
+完了条件：
+
+- 入力途中の値を表す型がある
+- `rating` や `tagsText` など、Form固有の値がDomain型から分離されている
+- field errorをfield単位で持てる
+
+### 3. 定数を定義する
+
+対象：
+
+- 読書状態一覧
+- 読書状態ラベル
+- 評価候補
+- 初期フォーム値
+
+完了条件：
+
+- UIとvalidationで使う候補値が散らばっていない
+- 表示ラベルと内部値が分かれている
+
+## P1: 入力をDomainへ変換する
+
+### 4. タグ正規化を作る
+
+対象：
+
+- `normalizeTags`
+
+完了条件：
+
+- カンマ区切り文字列をタグ配列に変換できる
+- 前後空白を削除できる
+- 空タグを除外できる
+- 大文字小文字を区別せず重複タグをまとめられる
+
+### 5. validationを作る
+
+対象：
+
+- `validateReadingMemoForm`
+
+完了条件：
+
+- title、author、status、rating、tags、noteを検証できる
+- fieldごとのエラーメッセージを返せる
+- 不正値をDomainへ渡さない
+
+### 6. Form値からCreate/Update inputへ変換する
+
+対象：
+
+- `parseReadingMemoForm`
+- `CreateReadingMemoInput`
+- `UpdateReadingMemoInput`
+
+完了条件：
+
+- 成功時は検証済みinputを返せる
+- 失敗時はfield errorを返せる
+- `rating: ''` を `rating?: Rating` に変換できる
+- `tagsText` を正規化済みタグ配列に変換できる
+
+## P2: Domain操作
+
+### 7. 読書メモ作成
+
+対象：
+
+- `createReadingMemo`
+
+完了条件：
+
+- idを付与できる
+- `createdAt` と `updatedAt` を付与できる
+- 検証済みinputからDomain型を作れる
+
+### 8. 読書メモ更新
+
+対象：
+
+- `updateReadingMemo`
+
+完了条件：
+
+- 対象idのメモを更新できる
+- `id` と `createdAt` を維持できる
+- `updatedAt` を更新できる
+
+### 9. 読書メモ削除
+
+対象：
+
+- `deleteReadingMemo`
+
+完了条件：
+
+- 指定idのメモを除外できる
+- 対象外のメモを変更しない
+
+### 10. 一覧並び替え
+
+対象：
+
+- `sortReadingMemosByUpdatedAt`
+
+完了条件：
+
+- 更新日時の新しい順に並べられる
+- 元配列を破壊しない
+
+## P3: 検索・絞り込み
+
+### 11. キーワード検索
+
+対象：
+
+- `filterReadingMemos`
+
+完了条件：
+
+- title、author、noteを検索対象にできる
+- 空キーワードの場合は全件を返す
+- 大文字小文字の違いで検索漏れしない
+
+### 12. タグ絞り込み
+
+対象：
+
+- `filterReadingMemos`
+
+完了条件：
+
+- `all` の場合はタグで絞り込まない
+- 指定タグを持つメモだけを返せる
+- 正規化済みタグで一致判定できる
+
+### 13. 読書状態絞り込み
+
+対象：
+
+- `filterReadingMemos`
+
+完了条件：
+
+- `all` の場合は読書状態で絞り込まない
+- 指定状態のメモだけを返せる
+
+### 14. 利用可能タグ一覧を作る
+
+対象：
+
+- `getAvailableTags`
+
+完了条件：
+
+- 登録済みメモから重複なしのタグ一覧を作れる
+- 表示順を安定させられる
+
+### 15. 読書状態ごとの件数を作る
+
+対象：
+
+- `getReadingStatusCounts`
+
+完了条件：
+
+- 読書状態ごとの件数を計算できる
+- 初回UIで不要なら後回しにできる
+
+## P4: Storage境界
+
+### 16. storage keyを定義する
+
+対象：
+
+- `READING_MEMOS_STORAGE_KEY`
+
+完了条件：
+
+- storage keyが文字列ベタ書きで散らばらない
+
+### 17. `loadReadingMemos` を作る
+
+完了条件：
+
+- `localStorage` から読み込める
+- データがない場合は空配列を返せる
+- JSON parse errorを扱える
+- 想定外のデータ形式を失敗として扱える
+
+### 18. `saveReadingMemos` を作る
+
+完了条件：
+
+- 読書メモ一覧を全件保存できる
+- 書き込み失敗を呼び出し側へ返せる
+
+### 19. storage errorを扱う
+
+完了条件：
+
+- parse失敗、書き込み失敗をUIへ返せる形にできる
+- UIやhookが `localStorage` に直接依存しない
+
+## P5: Hook / 状態管理
+
+### 20. 初期読み込み
+
+完了条件：
+
+- `loadState` を管理できる
+- 読み込んだメモを `readingMemos` に保持できる
+- 読み込み失敗を表示用stateへ反映できる
+
+### 21. form state管理
+
+完了条件：
+
+- 入力変更を扱える
+- 新規作成開始を扱える
+- 編集開始時に対象メモをフォームへ入れられる
+- キャンセルで編集状態を破棄できる
+
+### 22. submit処理
+
+完了条件：
+
+- validationできる
+- 新規作成と編集を切り替えられる
+- 保存できる
+- 保存失敗時に入力値を保持できる
+
+### 23. delete処理
+
+完了条件：
+
+- 指定idを削除できる
+- 削除後に保存できる
+- 削除失敗を表示用stateへ反映できる
+
+### 24. filters管理
+
+完了条件：
+
+- keyword、status、tagを更新できる
+- 条件リセットを扱える
+
+### 25. visibleMemos算出
+
+完了条件：
+
+- 検索、絞り込み、並び替えを組み合わせられる
+- 表示用の一覧をstateとして重複保持しない
+
+## P6: 最小UI
+
+### 26. アプリレイアウト
+
+完了条件：
+
+- ヘッダー、検索エリア、一覧、フォームを配置できる
+- mobileでも破綻しない
+
+### 27. 検索・絞り込みUI
+
+完了条件：
+
+- keyword、status、tagを操作できる
+- 現在条件と件数が分かる
+
+### 28. 読書メモカード
+
+完了条件：
+
+- タイトル、著者、状態バッジ、評価、タグチップ、メモ要約、更新日を表示できる
+- 編集、削除操作ができる
+- リッチな見た目でも情報が読みやすい
+
+### 29. 追加・編集フォーム
+
+完了条件：
+
+- labelとinputが関連付いている
+- field errorを表示できる
+- 保存、キャンセルができる
+
+### 30. 空状態・エラー状態
+
+完了条件：
+
+- 登録0件を表示できる
+- 検索結果0件を表示できる
+- 保存失敗を表示できる
+
+### 31. 編集・削除操作
+
+完了条件：
+
+- 編集開始、保存、キャンセルができる
+- 削除できる
+- 初回は `window.confirm` を使う
+
+## P7: テスト
+
+### 32. domain logic test
+
+対象：
+
+- タグ正規化
+- 作成
+- 更新
+- 削除
+- 検索
+- 絞り込み
+- 並び替え
+
+### 33. validation test
+
+対象：
+
+- 必須
+- 文字数
+- 評価
+- タグ数
+- メモ本文の長さ
+
+### 34. storage test
+
+対象：
+
+- 読み込み
+- 保存
+- 壊れたJSON
+- 書き込み失敗
+
+### 35. hook test
+
+対象：
+
+- 追加
+- 編集
+- 削除
+- 保存失敗
+- フィルタ変更
+
+### 36. UI test
+
+対象：
+
+- 追加
+- 編集
+- 削除
+- 検索
+- タグ絞り込み
+- 状態絞り込み
+- エラー表示
+
+## おすすめの実装順
+
+実際に進める順番は次のとおり。
+
+1. 型・定数
+2. タグ正規化
+3. validation / parse
+4. create / update / delete
+5. search / filter / sort
+6. storage境界
+7. hook
+8. UI
+9. test
+10. Codexレビュー
+
+## 最初の実装チャンク
+
+最初にCodexへ依頼する範囲は、UIを含めない。
+
+```text
+読書メモアプリの最初の実装として、まだUIは作らず、
+Domain型、Form型、定数、タグ正規化、validation、Form値からCreate/Update inputへの変換だけを実装してください。
+
+対象：
+- ReadingMemo
+- ReadingMemoId
+- ReadingStatus
+- Rating
+- Tag
+- ReadingMemoFormValues
+- ReadingMemoFormErrors
+- readingStatusLabels
+- ratingOptions
+- initialReadingMemoFormValues
+- normalizeTags
+- validateReadingMemoForm
+- parseReadingMemoForm
+
+まだReactコンポーネント、hook、localStorageは実装しないでください。
+```
+
+## 実装前の確認
+
+- [ ] 型とForm値の境界を説明できる
+- [ ] 最初の実装チャンクがUIを含んでいない
+- [ ] タグ正規化とvalidationの責務を分けられている
+- [ ] CRUD、検索、storage、hook、UIを別チャンクに分けられている
+- [ ] リッチな見た目はUIチャンクまで待つ
+- [ ] 各チャンクの完了条件がある

@@ -57,10 +57,6 @@ p {
 }
 
 .app-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
   min-height: 190px;
   border-radius: 8px;
   background:
@@ -71,7 +67,7 @@ p {
 }
 
 .hero-copy {
-  max-width: 680px;
+  max-width: 760px;
 }
 
 .hero-copy p:last-child {
@@ -110,7 +106,7 @@ h2 {
 }
 
 h3 {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   font-size: 1.08rem;
 }
 
@@ -126,6 +122,17 @@ button {
 button[type='button'] {
   background: #ffffff;
   color: #2f3a4a;
+}
+
+.text-button {
+  min-height: auto;
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  color: #704f2e;
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 750;
 }
 
 .primary-button {
@@ -234,6 +241,13 @@ button:disabled {
   margin-bottom: 18px;
 }
 
+.memo-item-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 .memo-form,
 .field {
   display: grid;
@@ -316,6 +330,11 @@ textarea {
   padding: 5px 11px;
 }
 
+.status-badge {
+  align-self: start;
+  white-space: nowrap;
+}
+
 .editing-status,
 .result-count {
   background: #f4eadb;
@@ -331,7 +350,7 @@ textarea {
 
 .memo-list {
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 
 .memo-item {
@@ -341,32 +360,73 @@ textarea {
 .memo-card {
   border-radius: 8px;
   background: #ffffff;
-  padding: 18px;
+  padding: 12px 14px;
+}
+
+.memo-title-block {
+  min-width: 0;
 }
 
 .memo-author {
-  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
   color: #746b61;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
+}
+
+.memo-title-block h3 {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.memo-note-block {
+  display: grid;
+  gap: 4px;
+  max-width: 62rem;
+  margin-bottom: 7px;
 }
 
 .memo-note {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
   color: #3c332c;
-  line-height: 1.75;
+  line-height: 1.45;
 }
 
-.memo-meta {
+.memo-card-footer {
+  display: grid;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid #eee4d8;
+}
+
+.memo-footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  justify-content: space-between;
-  margin: 14px 0;
+}
+
+.memo-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
   color: #6b6258;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
 }
 
 .rating-display {
   display: grid;
-  gap: 6px;
-  min-width: 120px;
+  gap: 4px;
+  min-width: 94px;
+}
+
+.rating-stars {
+  color: #d8973c;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .rating-track {
@@ -407,13 +467,22 @@ textarea {
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 5px;
 }
 
 .tag-list li {
   background: #f4eadb;
   color: #704f2e;
+}
+
+.memo-card-actions {
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.memo-card-actions button {
+  min-height: 34px;
+  padding: 6px 11px;
 }
 
 .empty {
@@ -492,12 +561,19 @@ textarea {
   }
 
   .section-heading,
-  .memo-item-header,
-  .memo-meta,
+  .memo-details,
   .actions,
   .filter-heading {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .memo-card-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .memo-footer-main {
+    grid-template-columns: 1fr;
   }
 
   h1 {

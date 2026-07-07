@@ -9,6 +9,7 @@ import type {
   ReadingMemoId,
   ReadingStatus,
 } from '../types'
+import { formatRatingOption } from './display'
 
 type MemoFormProps = {
   editingMemoId: ReadingMemoId | undefined
@@ -37,9 +38,9 @@ export const MemoForm = ({
           {editingMemoId === undefined ? '読書メモを追加' : '読書メモを編集'}
         </h2>
       </div>
-      {editingMemoId !== undefined && (
-        <span className="editing-status">編集中</span>
-      )}
+      <span className="editing-status">
+        {editingMemoId === undefined ? '新規追加' : '編集中'}
+      </span>
     </div>
 
     {saveState.status === 'error' && (
@@ -142,7 +143,7 @@ export const MemoForm = ({
             <option value="">未評価</option>
             {ratingOptions.map((rating) => (
               <option key={rating} value={String(rating)}>
-                {rating}
+                {formatRatingOption(rating)}
               </option>
             ))}
           </select>

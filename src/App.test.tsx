@@ -70,7 +70,7 @@ describe('App', () => {
 
     expect(await screen.findByText('達人プログラマー')).toBeInTheDocument()
     expect(screen.getByText('Andrew Hunt')).toBeInTheDocument()
-    expect(screen.getByText('5 / 5')).toBeInTheDocument()
+    expect(screen.getByLabelText('評価 5/5')).toBeInTheDocument()
     expect(screen.getByText('保存しました。')).toBeInTheDocument()
   })
 

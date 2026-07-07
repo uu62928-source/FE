@@ -9,7 +9,13 @@ export const statusClassNames: Record<ReadingStatus, string> = {
 }
 
 export const formatRating = (rating: number | undefined) =>
-  rating === undefined ? '未評価' : `${rating} / 5`
+  rating === undefined ? '未評価' : `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`
+
+export const getRatingLabel = (rating: number | undefined) =>
+  rating === undefined ? '評価 未設定' : `評価 ${rating}/5`
+
+export const formatRatingOption = (rating: number) =>
+  `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`
 
 export const getRatingPercent = (rating: number | undefined) =>
   `${(rating ?? 0) * 20}%`
@@ -26,7 +32,7 @@ export const getNotePreview = (note: string) => {
     return 'メモ本文はありません。'
   }
 
-  return note.length > 120 ? `${note.slice(0, 120)}...` : note
+  return note.length > 80 ? `${note.slice(0, 80)}...` : note
 }
 
 export const getReadingStatusLabel = (status: ReadingStatus) =>

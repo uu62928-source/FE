@@ -73,14 +73,6 @@ export const App = () => {
             読みたい本、読書中の本、読み終えた本をメモとタグで整理します。
           </p>
         </div>
-        <button
-          className="primary-button"
-          type="button"
-          onClick={startCreate}
-          aria-label="入力フォームを新規メモ作成に切り替える"
-        >
-          新しいメモを書く
-        </button>
       </header>
 
       <StatusStats statusCounts={statusCounts} />

@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+import {
+  normalizeTags,
+  parseReadingMemoForm,
+  validateReadingMemoForm,
+} from './form'
+import type { ReadingMemoFormValues } from './types'
+
+const validValues: ReadingMemoFormValues = {
+  title: '達人プログラマー',
+  author: 'Andrew Hunt',
+  status: 'reading',
+  rating: '5',
+  tagsText: '設計, TypeScript, 設計',
+  note: '実務判断の章を読み返す。',
+}
+
+describe('reading memo form', () => {
+  it('normalizes comma separated tags', () => {
+    expect(normalizeTags(' 設計, TypeScript, , typescript, 読書 ')).toEqual([
+      '設計',
+      'TypeScript',
+      '読書',
+    ])
+  })
+
+  it('validates required title', () => {
+    expect(
+      validateReadingMemoForm({
+        ...validValues,
+        title: '   ',
+      }),
+    ).toMatchObject({
+      title: 'タイトルを入力してください。',
+    })
+  })
+
+  it('validates tag count', () => {
+    expect(
+      validateReadingMemoForm({
+        ...validValues,
+        tagsText: 'a,b,c,d,e,f,g,h,i,j,k',
+      }),
+    ).toHaveProperty('tagsText')
+  })
+
+  it('validates tag length', () => {
+    expect(
+      validateReadingMemoForm({
+        ...validValues,
+        tagsText: '123456789012345678901',
+      }),
+    ).toHaveProperty('tagsText')
+  })
+
+  it('parses valid form values into create input', () => {
+    expect(parseReadingMemoForm(validValues)).toEqual({
+      success: true,
+      data: {
+        title: '達人プログラマー',
+        author: 'Andrew Hunt',
+        status: 'reading',
+        rating: 5,
+        tags: ['設計', 'TypeScript'],
+        note: '実務判断の章を読み返す。',
+      },
+    })
+  })
+
+  it('returns field errors when parsing invalid values', () => {
+    expect(
+      parseReadingMemoForm({
+        ...validValues,
+        title: '',
+      }),
+    ).toEqual({
+      success: false,
+      errors: {
+        title: 'タイトルを入力してください。',
+      },
+    })
+  })
+
+  it('omits empty optional author and rating from parsed input', () => {
+    expect(
+      parseReadingMemoForm({
+        ...validValues,
+        author: '  ',
+        rating: '',
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        title: '達人プログラマー',
+        status: 'reading',
+        tags: ['設計', 'TypeScript'],
+        note: '実務判断の章を読み返す。',
+      },
+    })
+  })
+})

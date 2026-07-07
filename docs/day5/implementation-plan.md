@@ -508,6 +508,24 @@ localStorageのstorage境界だけを実装してください。
 ## 実装チャンク5
 
 ```text
+次はまだUIには進まず、
+状態管理hookだけを実装してください。
+
+対象：
+- AsyncState
+- UseReadingMemosResult
+- useReadingMemos
+
+方針：
+- storage境界はReadingMemoStorageを注入できるようにする
+- 初期読み込みでloadStateを管理する
+- formValuesとformErrorsを管理する
+- startCreate / startEdit / cancelEditを実装する
+- submitFormでparseReadingMemoForm、create/update、saveAllをつなぐ
+- deleteMemoでdeleteReadingMemo、saveAllをつなぐ
+- filtersを管理し、visibleMemosをfilter + sortで算出する
+- 保存失敗時は入力値を保持する
+- Reactコンポーネントはまだ実装しないでください。
 最後に次のチャンクを提案して
 ```
 

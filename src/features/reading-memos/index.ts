@@ -21,8 +21,16 @@ export {
   getAvailableTags,
   getReadingStatusCounts,
 } from './selectors'
+export {
+  createReadingMemoStorage,
+  loadReadingMemos,
+  parseStoredReadingMemos,
+  READING_MEMOS_STORAGE_KEY,
+  saveReadingMemos,
+} from './storage'
 export type { CreateReadingMemoContext, UpdateReadingMemoContext } from './domain'
 export type { ParseReadingMemoFormResult } from './form'
+export type { ReadingMemoStorage, ReadingMemoStorageArea } from './storage'
 export type {
   CreateReadingMemoInput,
   Rating,

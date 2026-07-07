@@ -1,15 +1,16 @@
-import { ratingOptions, readingStatusLabels, readingStatuses } from '../constants'
+import { readingStatusLabels, readingStatuses } from '../constants'
 import type {
   AsyncState,
   UseReadingMemosResult,
 } from '../useReadingMemos'
 import type {
+  Rating,
   ReadingMemoFormErrors,
   ReadingMemoFormValues,
   ReadingMemoId,
   ReadingStatus,
 } from '../types'
-import { formatRatingOption } from './display'
+import { getRatingLabel } from './display'
 
 type MemoFormProps = {
   editingMemoId: ReadingMemoId | undefined
@@ -19,6 +20,78 @@ type MemoFormProps = {
   updateFormValue: UseReadingMemosResult['updateFormValue']
   submitForm: UseReadingMemosResult['submitForm']
   cancelEdit: UseReadingMemosResult['cancelEdit']
+}
+
+type RatingInputProps = {
+  value: ReadingMemoFormValues['rating']
+  error: string | undefined
+  onChange: (value: ReadingMemoFormValues['rating']) => void
+}
+
+const starIndexes = [0, 1, 2, 3, 4] as const
+
+const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
+  const selectedRating = value === '' ? undefined : Number(value)
+
+  return (
+    <div
+      className="rating-picker"
+      role="radiogroup"
+      aria-labelledby="memo-rating-label"
+      aria-describedby={error === undefined ? undefined : 'memo-rating-error'}
+      aria-invalid={error !== undefined}
+    >
+      <div className="rating-picker-stars">
+        {starIndexes.map((starIndex) => {
+          const halfValue = (starIndex + 0.5) as Rating
+          const fullValue = (starIndex + 1) as Rating
+          const fillPercent =
+            selectedRating === undefined
+              ? 0
+              : Math.max(0, Math.min(1, selectedRating - starIndex)) * 100
+
+          return (
+            <span className="rating-picker-star" key={starIndex}>
+              <span className="rating-picker-star-base" aria-hidden="true">
+                ★
+              </span>
+              <span
+                className="rating-picker-star-fill"
+                style={{ width: `${fillPercent}%` }}
+                aria-hidden="true"
+              >
+                ★
+              </span>
+              <button
+                className="rating-picker-hit rating-picker-hit-left"
+                type="button"
+                role="radio"
+                aria-label={getRatingLabel(halfValue)}
+                aria-checked={selectedRating === halfValue}
+                onClick={() => onChange(String(halfValue) as ReadingMemoFormValues['rating'])}
+              />
+              <button
+                className="rating-picker-hit rating-picker-hit-right"
+                type="button"
+                role="radio"
+                aria-label={getRatingLabel(fullValue)}
+                aria-checked={selectedRating === fullValue}
+                onClick={() => onChange(String(fullValue) as ReadingMemoFormValues['rating'])}
+              />
+            </span>
+          )
+        })}
+      </div>
+      <button
+        className="text-button"
+        type="button"
+        onClick={() => onChange('')}
+        disabled={value === ''}
+      >
+        評価をクリア
+      </button>
+    </div>
+  )
 }
 
 export const MemoForm = ({
@@ -125,28 +198,14 @@ export const MemoForm = ({
         </div>
 
         <div className="field">
-          <label htmlFor="memo-rating">評価</label>
-          <select
-            id="memo-rating"
+          <span id="memo-rating-label" className="field-label">
+            評価
+          </span>
+          <RatingInput
             value={formValues.rating}
-            onChange={(event) =>
-              updateFormValue(
-                'rating',
-                event.target.value as ReadingMemoFormValues['rating'],
-              )
-            }
-            aria-invalid={formErrors.rating !== undefined}
-            aria-describedby={
-              formErrors.rating === undefined ? undefined : 'memo-rating-error'
-            }
-          >
-            <option value="">未評価</option>
-            {ratingOptions.map((rating) => (
-              <option key={rating} value={String(rating)}>
-                {formatRatingOption(rating)}
-              </option>
-            ))}
-          </select>
+            error={formErrors.rating}
+            onChange={(value) => updateFormValue('rating', value)}
+          />
           {formErrors.rating !== undefined && (
             <p className="field-error" id="memo-rating-error">
               {formErrors.rating}

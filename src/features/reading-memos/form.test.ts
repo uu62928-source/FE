@@ -67,6 +67,25 @@ describe('reading memo form', () => {
     })
   })
 
+  it('parses half-step rating values', () => {
+    expect(
+      parseReadingMemoForm({
+        ...validValues,
+        rating: '3.5',
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        title: '達人プログラマー',
+        author: 'Andrew Hunt',
+        status: 'reading',
+        rating: 3.5,
+        tags: ['設計', 'TypeScript'],
+        note: '実務判断の章を読み返す。',
+      },
+    })
+  })
+
   it('returns field errors when parsing invalid values', () => {
     expect(
       parseReadingMemoForm({

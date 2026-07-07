@@ -60,7 +60,7 @@ describe('App', () => {
       within(formRegion).getByLabelText('読書状態'),
       'reading',
     )
-    await user.selectOptions(within(formRegion).getByLabelText('評価'), '5')
+    await user.click(within(formRegion).getByRole('radio', { name: '評価 5/5' }))
     await user.type(within(formRegion).getByLabelText('タグ'), '設計, TypeScript')
     await user.type(
       within(formRegion).getByLabelText('メモ本文'),
@@ -70,7 +70,11 @@ describe('App', () => {
 
     expect(await screen.findByText('達人プログラマー')).toBeInTheDocument()
     expect(screen.getByText('Andrew Hunt')).toBeInTheDocument()
-    expect(screen.getByLabelText('評価 5/5')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: '読書メモ一覧' })).getByLabelText(
+        '評価 5/5',
+      ),
+    ).toBeInTheDocument()
     expect(screen.getByText('保存しました。')).toBeInTheDocument()
   })
 

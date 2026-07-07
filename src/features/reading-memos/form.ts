@@ -65,7 +65,7 @@ export const validateReadingMemoForm = (
   }
 
   if (values.rating !== '' && !isRating(values.rating)) {
-    errors.rating = '評価は1〜5から選択してください。'
+    errors.rating = '評価は0.5〜5から選択してください。'
   }
 
   if (tags.length > readingMemoValidationLimits.tagsMaxCount) {

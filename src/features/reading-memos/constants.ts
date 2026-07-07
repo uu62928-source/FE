@@ -18,7 +18,18 @@ export const readingStatusLabels = {
   paused: '中断',
 } as const satisfies Record<ReadingStatus, string>
 
-export const ratingOptions = [1, 2, 3, 4, 5] as const satisfies readonly Rating[]
+export const ratingOptions = [
+  0.5,
+  1,
+  1.5,
+  2,
+  2.5,
+  3,
+  3.5,
+  4,
+  4.5,
+  5,
+] as const satisfies readonly Rating[]
 
 export const initialReadingMemoFormValues: ReadingMemoFormValues = {
   title: '',

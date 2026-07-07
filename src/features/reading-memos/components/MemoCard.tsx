@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { readingStatusLabels } from '../constants'
 import type { ReadingMemo, ReadingMemoId } from '../types'
-import {
-  formatDate,
-  formatRating,
-  getNotePreview,
-  getRatingLabel,
-  getRatingPercent,
-  statusClassNames,
-} from './display'
+import { formatDate, getNotePreview, statusClassNames } from './display'
+import { RatingStars } from './RatingStars'
 
 type MemoCardProps = {
   memo: ReadingMemo
@@ -52,18 +46,7 @@ export const MemoCard = ({ memo, onEdit, onRequestDelete }: MemoCardProps) => {
         <div className="memo-footer-main">
           <div className="memo-details">
             <div className="rating-display">
-              <span
-                className="rating-stars"
-                aria-label={getRatingLabel(memo.rating)}
-              >
-                {formatRating(memo.rating)}
-              </span>
-              <span className="rating-track" aria-hidden="true">
-                <span
-                  className="rating-fill"
-                  style={{ width: getRatingPercent(memo.rating) }}
-                />
-              </span>
+              <RatingStars rating={memo.rating} />
             </div>
             <span className="updated-date">更新: {formatDate(memo.updatedAt)}</span>
           </div>

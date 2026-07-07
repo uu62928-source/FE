@@ -40,6 +40,18 @@ export type ReadingMemoFormErrors = Partial<{
   note: string
 }>
 
+export type ReadingMemoFilters = {
+  keyword: string
+  status: 'all' | ReadingStatus
+  tag: ReadingMemoTagFilter
+}
+
+export type ReadingMemoTagFilter =
+  | { kind: 'all' }
+  | { kind: 'tag'; value: Tag }
+
+export type ReadingStatusCounts = Record<ReadingStatus, number>
+
 export type CreateReadingMemoInput = {
   title: string
   author?: string

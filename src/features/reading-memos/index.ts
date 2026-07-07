@@ -16,6 +16,11 @@ export {
   sortReadingMemosByUpdatedAt,
   updateReadingMemo,
 } from './domain'
+export {
+  filterReadingMemos,
+  getAvailableTags,
+  getReadingStatusCounts,
+} from './selectors'
 export type { CreateReadingMemoContext, UpdateReadingMemoContext } from './domain'
 export type { ParseReadingMemoFormResult } from './form'
 export type {
@@ -24,7 +29,10 @@ export type {
   ReadingMemo,
   ReadingMemoFormErrors,
   ReadingMemoFormValues,
+  ReadingMemoFilters,
   ReadingMemoId,
+  ReadingMemoTagFilter,
+  ReadingStatusCounts,
   ReadingStatus,
   Tag,
   UpdateReadingMemoInput,

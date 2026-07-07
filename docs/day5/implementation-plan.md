@@ -433,6 +433,7 @@ Domain型、Form型、定数、タグ正規化、validation、Form値からCreat
 - parseReadingMemoForm
 
 まだReactコンポーネント、hook、localStorageは実装しないでください。
+最後に次のチャンクを提案して
 ```
 
 ## 実装チャンク2
@@ -454,6 +455,7 @@ Domain操作だけを実装してください。
 - sortReadingMemosByUpdatedAtはupdatedAtの新しい順に並べる
 - テストしやすいようにid生成と現在時刻は外から渡せるようにする
 - Reactコンポーネント、hook、localStorageはまだ実装しないでください。
+最後に次のチャンクを提案して
 ```
 
 ## 実装チャンク3
@@ -476,6 +478,37 @@ Domain操作だけを実装してください。
 - getAvailableTagsは重複なしのタグ一覧を返す
 - getReadingStatusCountsは読書状態ごとの件数を返す
 - Reactコンポーネント、hook、localStorageはまだ実装しないでください。
+最後に次のチャンクを提案して
+```
+
+## 実装チャンク4
+
+```text
+次はまだUI、hookには進まず、
+localStorageのstorage境界だけを実装してください。
+
+対象：
+- READING_MEMOS_STORAGE_KEY
+- ReadingMemoStorage
+- loadReadingMemos
+- saveReadingMemos
+- parseStoredReadingMemos
+
+方針：
+- UIやhookから直接localStorageを触らない
+- load/saveはPromiseを返す
+- データがない場合は空配列を返す
+- JSON parse errorを扱う
+- 想定外のデータ形式を拒否する
+- storageから読んだ値はReadingMemoとして最低限validationする
+- Reactコンポーネント、hookはまだ実装しないでください。
+最後に次のチャンクを提案して
+```
+
+## 実装チャンク5
+
+```text
+最後に次のチャンクを提案して
 ```
 
 ## 実装前の確認

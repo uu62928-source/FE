@@ -22,6 +22,8 @@ export type ParseReadingMemoFormResult =
   | ParseReadingMemoFormSuccess
   | ParseReadingMemoFormFailure
 
+export type ReadingMemoFormFieldName = keyof ReadingMemoFormValues
+
 export const normalizeTags = (tagsText: string): Tag[] => {
   const uniqueTags = new Map<string, Tag>()
 
@@ -42,46 +44,73 @@ export const normalizeTags = (tagsText: string): Tag[] => {
   return [...uniqueTags.values()]
 }
 
-export const validateReadingMemoForm = (
+export const validateReadingMemoFormField = (
+  name: ReadingMemoFormFieldName,
   values: ReadingMemoFormValues,
-): ReadingMemoFormErrors => {
-  const errors: ReadingMemoFormErrors = {}
+): string | undefined => {
   const title = values.title.trim()
   const author = values.author.trim()
   const tags = normalizeTags(values.tagsText)
 
-  if (title.length === 0) {
-    errors.title = 'タイトルを入力してください。'
-  } else if (title.length > readingMemoValidationLimits.titleMaxLength) {
-    errors.title = `タイトルは${readingMemoValidationLimits.titleMaxLength}文字以内で入力してください。`
-  }
+  switch (name) {
+    case 'title':
+      if (title.length === 0) {
+        return 'タイトルを入力してください。'
+      }
 
-  if (author.length > readingMemoValidationLimits.authorMaxLength) {
-    errors.author = `著者は${readingMemoValidationLimits.authorMaxLength}文字以内で入力してください。`
-  }
+      if (title.length > readingMemoValidationLimits.titleMaxLength) {
+        return `タイトルは${readingMemoValidationLimits.titleMaxLength}文字以内で入力してください。`
+      }
 
-  if (!isReadingStatus(values.status)) {
-    errors.status = '読書状態を選択してください。'
-  }
+      return undefined
 
-  if (values.rating !== '' && !isRating(values.rating)) {
-    errors.rating = '評価は0.5〜5から選択してください。'
-  }
+    case 'author':
+      return author.length > readingMemoValidationLimits.authorMaxLength
+        ? `著者は${readingMemoValidationLimits.authorMaxLength}文字以内で入力してください。`
+        : undefined
 
-  if (tags.length > readingMemoValidationLimits.tagsMaxCount) {
-    errors.tagsText = `タグは${readingMemoValidationLimits.tagsMaxCount}個以内で入力してください。`
-  } else {
-    const tooLongTag = tags.find(
-      (tag) => tag.length > readingMemoValidationLimits.tagMaxLength,
-    )
+    case 'status':
+      return isReadingStatus(values.status)
+        ? undefined
+        : '読書状態を選択してください。'
 
-    if (tooLongTag !== undefined) {
-      errors.tagsText = `タグは1つ${readingMemoValidationLimits.tagMaxLength}文字以内で入力してください。`
+    case 'rating':
+      return values.rating === '' || isRating(values.rating)
+        ? undefined
+        : '評価は0.5〜5から選択してください。'
+
+    case 'tagsText': {
+      if (tags.length > readingMemoValidationLimits.tagsMaxCount) {
+        return `タグは${readingMemoValidationLimits.tagsMaxCount}個以内で入力してください。`
+      }
+
+      const tooLongTag = tags.find(
+        (tag) => tag.length > readingMemoValidationLimits.tagMaxLength,
+      )
+
+      return tooLongTag === undefined
+        ? undefined
+        : `タグは1つ${readingMemoValidationLimits.tagMaxLength}文字以内で入力してください。`
     }
-  }
 
-  if (values.note.length > readingMemoValidationLimits.noteMaxLength) {
-    errors.note = `メモ本文は${readingMemoValidationLimits.noteMaxLength}文字以内で入力してください。`
+    case 'note':
+      return values.note.length > readingMemoValidationLimits.noteMaxLength
+        ? `メモ本文は${readingMemoValidationLimits.noteMaxLength}文字以内で入力してください。`
+        : undefined
+  }
+}
+
+export const validateReadingMemoForm = (
+  values: ReadingMemoFormValues,
+): ReadingMemoFormErrors => {
+  const errors: ReadingMemoFormErrors = {}
+
+  for (const name of Object.keys(values) as ReadingMemoFormFieldName[]) {
+    const error = validateReadingMemoFormField(name, values)
+
+    if (error !== undefined) {
+      errors[name] = error
+    }
   }
 
   return errors

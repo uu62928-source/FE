@@ -9,6 +9,7 @@ export {
   normalizeTags,
   parseReadingMemoForm,
   validateReadingMemoForm,
+  validateReadingMemoFormField,
 } from './form'
 export {
   createReadingMemo,
@@ -30,10 +31,11 @@ export {
 } from './storage'
 export { useReadingMemos } from './useReadingMemos'
 export type { CreateReadingMemoContext, UpdateReadingMemoContext } from './domain'
-export type { ParseReadingMemoFormResult } from './form'
+export type { ParseReadingMemoFormResult, ReadingMemoFormFieldName } from './form'
 export type { ReadingMemoStorage, ReadingMemoStorageArea } from './storage'
 export type {
   AsyncState,
+  ReadingMemoFormTouchedFields,
   UseReadingMemosOptions,
   UseReadingMemosResult,
 } from './useReadingMemos'

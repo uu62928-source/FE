@@ -20,8 +20,11 @@ type MemoFormProps = {
   editingMemoId: ReadingMemoId | undefined
   formValues: ReadingMemoFormValues
   formErrors: ReadingMemoFormErrors
+  hasVisibleFormErrors: boolean
+  canSubmitForm: boolean
   saveState: AsyncState
   updateFormValue: UseReadingMemosResult['updateFormValue']
+  validateFormField: UseReadingMemosResult['validateFormField']
   submitForm: UseReadingMemosResult['submitForm']
   cancelEdit: UseReadingMemosResult['cancelEdit']
 }
@@ -30,6 +33,7 @@ type RatingInputProps = {
   value: ReadingMemoFormValues['rating']
   error: string | undefined
   onChange: (value: ReadingMemoFormValues['rating']) => void
+  onBlur: () => void
 }
 
 type TagEditorProps = {
@@ -116,7 +120,7 @@ const TagEditor = ({
                 aria-label={`${tag}を登録対象から外す`}
               >
                 {tag}
-                <span aria-hidden="true">×</span>
+                <span aria-hidden="true">x</span>
               </button>
             ))}
           </div>
@@ -234,7 +238,7 @@ const TagEditor = ({
   )
 }
 
-const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
+const RatingInput = ({ value, error, onChange, onBlur }: RatingInputProps) => {
   const selectedRating = value === '' ? undefined : Number(value)
 
   return (
@@ -244,6 +248,11 @@ const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
       aria-labelledby="memo-rating-label"
       aria-describedby={error === undefined ? undefined : 'memo-rating-error'}
       aria-invalid={error !== undefined}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          onBlur()
+        }
+      }}
     >
       <div className="rating-picker-stars">
         {starIndexes.map((starIndex) => {
@@ -307,8 +316,11 @@ export const MemoForm = ({
   editingMemoId,
   formValues,
   formErrors,
+  hasVisibleFormErrors,
+  canSubmitForm,
   saveState,
   updateFormValue,
+  validateFormField,
   submitForm,
   cancelEdit,
 }: MemoFormProps) => (
@@ -349,6 +361,7 @@ export const MemoForm = ({
           id="memo-title"
           value={formValues.title}
           onChange={(event) => updateFormValue('title', event.target.value)}
+          onBlur={() => validateFormField('title')}
           aria-invalid={formErrors.title !== undefined}
           aria-describedby={
             formErrors.title === undefined ? undefined : 'memo-title-error'
@@ -367,6 +380,7 @@ export const MemoForm = ({
           id="memo-author"
           value={formValues.author}
           onChange={(event) => updateFormValue('author', event.target.value)}
+          onBlur={() => validateFormField('author')}
           aria-invalid={formErrors.author !== undefined}
           aria-describedby={
             formErrors.author === undefined ? undefined : 'memo-author-error'
@@ -388,6 +402,7 @@ export const MemoForm = ({
             onChange={(event) =>
               updateFormValue('status', event.target.value as ReadingStatus)
             }
+            onBlur={() => validateFormField('status')}
             aria-invalid={formErrors.status !== undefined}
             aria-describedby={
               formErrors.status === undefined ? undefined : 'memo-status-error'
@@ -414,6 +429,7 @@ export const MemoForm = ({
             value={formValues.rating}
             error={formErrors.rating}
             onChange={(value) => updateFormValue('rating', value)}
+            onBlur={() => validateFormField('rating')}
           />
           {formErrors.rating !== undefined && (
             <p className="field-error" id="memo-rating-error">
@@ -444,6 +460,7 @@ export const MemoForm = ({
           id="memo-note"
           value={formValues.note}
           onChange={(event) => updateFormValue('note', event.target.value)}
+          onBlur={() => validateFormField('note')}
           rows={5}
           aria-invalid={formErrors.note !== undefined}
           aria-describedby={
@@ -461,7 +478,11 @@ export const MemoForm = ({
         <button
           className="primary-button"
           type="submit"
-          disabled={saveState.status === 'loading'}
+          disabled={
+            saveState.status === 'loading' ||
+            hasVisibleFormErrors ||
+            !canSubmitForm
+          }
         >
           {saveState.status === 'loading' ? '保存中...' : '保存'}
         </button>

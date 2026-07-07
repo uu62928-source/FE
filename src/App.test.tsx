@@ -76,19 +76,37 @@ describe('App', () => {
     expect(screen.getByText('保存しました。')).toBeInTheDocument()
   })
 
-  it('必須項目のバリデーションエラーを表示する', async () => {
+  it('初期表示でタイトル必須エラーを表示し、保存できない', () => {
+    render(<App />)
+
+    const formRegion = screen.getByRole('region', { name: '読書メモを追加' })
+    const titleInput = within(formRegion).getByLabelText('タイトル')
+
+    expect(screen.getByText('タイトルを入力してください。')).toBeInTheDocument()
+    expect(titleInput).toHaveAttribute('aria-invalid', 'true')
+    expect(within(formRegion).getByRole('button', { name: '保存' })).toBeDisabled()
+  })
+
+  it('入力中にタイトル必須エラーを解消できる', async () => {
     const user = userEvent.setup()
 
     render(<App />)
 
     const formRegion = screen.getByRole('region', { name: '読書メモを追加' })
-    await user.click(within(formRegion).getByRole('button', { name: '保存' }))
+    const titleInput = within(formRegion).getByLabelText('タイトル')
+    const saveButton = within(formRegion).getByRole('button', { name: '保存' })
 
-    expect(await screen.findByText('タイトルを入力してください。')).toBeInTheDocument()
-    expect(within(formRegion).getByLabelText('タイトル')).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    )
+    expect(saveButton).toBeDisabled()
+    expect(screen.getByText('タイトルを入力してください。')).toBeInTheDocument()
+    expect(titleInput).toHaveAttribute('aria-invalid', 'true')
+
+    await user.type(titleInput, '読みたい本')
+
+    await waitFor(() => {
+      expect(screen.queryByText('タイトルを入力してください。')).not.toBeInTheDocument()
+    })
+    expect(titleInput).toHaveAttribute('aria-invalid', 'false')
+    expect(saveButton).toBeEnabled()
   })
 
   it('既存タグを登録対象に追加して解除できる', async () => {

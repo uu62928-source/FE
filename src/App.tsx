@@ -33,6 +33,7 @@ export const App = () => {
   const [deletingMemoId, setDeletingMemoId] = useState<ReadingMemoId>()
   const {
     availableTags,
+    canSubmitForm,
     cancelEdit,
     deleteMemo,
     deleteState,
@@ -40,6 +41,7 @@ export const App = () => {
     filters,
     formErrors,
     formValues,
+    hasVisibleFormErrors,
     loadState,
     saveState,
     startCreate,
@@ -48,6 +50,7 @@ export const App = () => {
     submitForm,
     updateFilters,
     updateFormValue,
+    validateFormField,
     visibleMemos,
   } = useReadingMemos()
 
@@ -94,8 +97,11 @@ export const App = () => {
           editingMemoId={editingMemoId}
           formValues={formValues}
           formErrors={formErrors}
+          hasVisibleFormErrors={hasVisibleFormErrors}
+          canSubmitForm={canSubmitForm}
           saveState={saveState}
           updateFormValue={updateFormValue}
+          validateFormField={validateFormField}
           submitForm={submitForm}
           cancelEdit={cancelEdit}
         />

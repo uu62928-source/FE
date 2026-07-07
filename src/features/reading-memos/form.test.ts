@@ -3,6 +3,7 @@ import {
   normalizeTags,
   parseReadingMemoForm,
   validateReadingMemoForm,
+  validateReadingMemoFormField,
 } from './form'
 import type { ReadingMemoFormValues } from './types'
 
@@ -12,7 +13,7 @@ const validValues: ReadingMemoFormValues = {
   status: 'reading',
   rating: '5',
   tagsText: '設計, TypeScript, 設計',
-  note: '実務判断の章を読み返す。',
+  note: '実装判断の章を読み返す。',
 }
 
 describe('reading memo form', () => {
@@ -35,13 +36,38 @@ describe('reading memo form', () => {
     })
   })
 
+  it('validates a single field', () => {
+    expect(
+      validateReadingMemoFormField('title', {
+        ...validValues,
+        title: '',
+      }),
+    ).toBe('タイトルを入力してください。')
+    expect(validateReadingMemoFormField('title', validValues)).toBeUndefined()
+  })
+
+  it('validates text length limits', () => {
+    expect(
+      validateReadingMemoForm({
+        ...validValues,
+        title: 'a'.repeat(101),
+        author: 'b'.repeat(101),
+        note: 'c'.repeat(2001),
+      }),
+    ).toMatchObject({
+      title: 'タイトルは100文字以内で入力してください。',
+      author: '著者は100文字以内で入力してください。',
+      note: 'メモ本文は2000文字以内で入力してください。',
+    })
+  })
+
   it('validates tag count', () => {
     expect(
       validateReadingMemoForm({
         ...validValues,
         tagsText: 'a,b,c,d,e,f,g,h,i,j,k',
       }),
-    ).toHaveProperty('tagsText')
+    ).toHaveProperty('tagsText', 'タグは10個以内で入力してください。')
   })
 
   it('validates tag length', () => {
@@ -50,7 +76,7 @@ describe('reading memo form', () => {
         ...validValues,
         tagsText: '123456789012345678901',
       }),
-    ).toHaveProperty('tagsText')
+    ).toHaveProperty('tagsText', 'タグは1つ20文字以内で入力してください。')
   })
 
   it('parses valid form values into create input', () => {
@@ -62,7 +88,7 @@ describe('reading memo form', () => {
         status: 'reading',
         rating: 5,
         tags: ['設計', 'TypeScript'],
-        note: '実務判断の章を読み返す。',
+        note: '実装判断の章を読み返す。',
       },
     })
   })
@@ -81,7 +107,7 @@ describe('reading memo form', () => {
         status: 'reading',
         rating: 3.5,
         tags: ['設計', 'TypeScript'],
-        note: '実務判断の章を読み返す。',
+        note: '実装判断の章を読み返す。',
       },
     })
   })
@@ -113,7 +139,7 @@ describe('reading memo form', () => {
         title: '達人プログラマー',
         status: 'reading',
         tags: ['設計', 'TypeScript'],
-        note: '実務判断の章を読み返す。',
+        note: '実装判断の章を読み返す。',
       },
     })
   })

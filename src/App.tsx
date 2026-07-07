@@ -50,7 +50,6 @@ export const App = () => {
     submitForm,
     updateFilters,
     updateFormValue,
-    validateFormField,
     visibleMemos,
   } = useReadingMemos()
 
@@ -101,7 +100,6 @@ export const App = () => {
           canSubmitForm={canSubmitForm}
           saveState={saveState}
           updateFormValue={updateFormValue}
-          validateFormField={validateFormField}
           submitForm={submitForm}
           cancelEdit={cancelEdit}
         />

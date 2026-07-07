@@ -3,7 +3,6 @@ import {
   normalizeTags,
   parseReadingMemoForm,
   validateReadingMemoForm,
-  validateReadingMemoFormField,
 } from './form'
 import type { ReadingMemoFormValues } from './types'
 
@@ -34,16 +33,6 @@ describe('reading memo form', () => {
     ).toMatchObject({
       title: 'タイトルを入力してください。',
     })
-  })
-
-  it('validates a single field', () => {
-    expect(
-      validateReadingMemoFormField('title', {
-        ...validValues,
-        title: '',
-      }),
-    ).toBe('タイトルを入力してください。')
-    expect(validateReadingMemoFormField('title', validValues)).toBeUndefined()
   })
 
   it('validates text length limits', () => {

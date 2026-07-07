@@ -9,7 +9,6 @@ import {
 import {
   parseReadingMemoForm,
   validateReadingMemoForm,
-  validateReadingMemoFormField,
 } from './form'
 import {
   filterReadingMemos,
@@ -27,17 +26,12 @@ import type {
   Tag,
 } from './types'
 import type { ReadingMemoStorage } from './storage'
-import type { ReadingMemoFormFieldName } from './form'
 
 export type AsyncState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'success' }
   | { status: 'error'; message: string }
-
-export type ReadingMemoFormTouchedFields = Partial<
-  Record<ReadingMemoFormFieldName, boolean>
->
 
 export type UseReadingMemosOptions = {
   storage?: ReadingMemoStorage
@@ -53,7 +47,6 @@ export type UseReadingMemosResult = {
   filters: ReadingMemoFilters
   formValues: ReadingMemoFormValues
   formErrors: ReadingMemoFormErrors
-  touchedFields: ReadingMemoFormTouchedFields
   hasVisibleFormErrors: boolean
   canSubmitForm: boolean
   editingMemoId: ReadingMemoId | undefined
@@ -64,7 +57,6 @@ export type UseReadingMemosResult = {
     name: Name,
     value: ReadingMemoFormValues[Name],
   ) => void
-  validateFormField: (name: ReadingMemoFormFieldName) => void
   updateFilters: (filters: Partial<ReadingMemoFilters>) => void
   startCreate: () => void
   startEdit: (id: ReadingMemoId) => void
@@ -72,15 +64,6 @@ export type UseReadingMemosResult = {
   submitForm: () => Promise<void>
   deleteMemo: (id: ReadingMemoId) => Promise<void>
 }
-
-const formFieldNames: ReadingMemoFormFieldName[] = [
-  'title',
-  'author',
-  'status',
-  'rating',
-  'tagsText',
-  'note',
-]
 
 const initialFilters: ReadingMemoFilters = {
   keyword: '',
@@ -114,39 +97,8 @@ const toReadingMemoFormValues = (
   note: memo.note,
 })
 
-const markAllFieldsTouched = (): ReadingMemoFormTouchedFields =>
-  formFieldNames.reduce<ReadingMemoFormTouchedFields>(
-    (result, name) => ({
-      ...result,
-      [name]: true,
-    }),
-    {},
-  )
-
-const updateFieldError = (
-  currentErrors: ReadingMemoFormErrors,
-  name: ReadingMemoFormFieldName,
-  error: string | undefined,
-): ReadingMemoFormErrors => {
-  const nextErrors = { ...currentErrors }
-
-  if (error === undefined) {
-    delete nextErrors[name]
-  } else {
-    nextErrors[name] = error
-  }
-
-  return nextErrors
-}
-
-const getInitialFormErrors = (): ReadingMemoFormErrors => {
-  const titleError = validateReadingMemoFormField(
-    'title',
-    initialReadingMemoFormValues,
-  )
-
-  return titleError === undefined ? {} : { title: titleError }
-}
+const getInitialFormErrors = (): ReadingMemoFormErrors =>
+  validateReadingMemoForm(initialReadingMemoFormValues)
 
 export const useReadingMemos = (
   options: UseReadingMemosOptions = {},
@@ -164,8 +116,6 @@ export const useReadingMemos = (
   )
   const [formErrors, setFormErrors] =
     useState<ReadingMemoFormErrors>(getInitialFormErrors)
-  const [touchedFields, setTouchedFields] =
-    useState<ReadingMemoFormTouchedFields>({})
   const [editingMemoId, setEditingMemoId] = useState<ReadingMemoId>()
   const [loadState, setLoadState] = useState<AsyncState>({ status: 'idle' })
   const [saveState, setSaveState] = useState<AsyncState>({ status: 'idle' })
@@ -222,11 +172,10 @@ export const useReadingMemos = (
     [formErrors],
   )
 
-  const canSubmitForm = useMemo(() => {
-    const errors = validateReadingMemoForm(formValues)
-
-    return formValues.title.trim().length > 0 && Object.keys(errors).length === 0
-  }, [formValues])
+  const canSubmitForm = useMemo(
+    () => Object.keys(formErrors).length === 0,
+    [formErrors],
+  )
 
   const updateFormValue = useCallback(
     <Name extends keyof ReadingMemoFormValues>(
@@ -238,51 +187,13 @@ export const useReadingMemos = (
           ...currentValues,
           [name]: value,
         }
-        const shouldValidate =
-          name === 'tagsText' ||
-          touchedFields[name] === true ||
-          formErrors[name] !== undefined
-
-        if (shouldValidate) {
-          const error = validateReadingMemoFormField(name, nextValues)
-          setFormErrors((currentErrors) =>
-            updateFieldError(currentErrors, name, error),
-          )
-
-          if (name === 'tagsText') {
-            setTouchedFields((currentTouchedFields) => ({
-              ...currentTouchedFields,
-              tagsText: true,
-            }))
-          }
-        } else {
-          setFormErrors((currentErrors) =>
-            updateFieldError(currentErrors, name, undefined),
-          )
-        }
+        setFormErrors(validateReadingMemoForm(nextValues))
 
         return nextValues
       })
       setSaveState({ status: 'idle' })
     },
-    [formErrors, touchedFields],
-  )
-
-  const validateFormField = useCallback(
-    (name: ReadingMemoFormFieldName) => {
-      setTouchedFields((currentTouchedFields) => ({
-        ...currentTouchedFields,
-        [name]: true,
-      }))
-      setFormErrors((currentErrors) =>
-        updateFieldError(
-          currentErrors,
-          name,
-          validateReadingMemoFormField(name, formValues),
-        ),
-      )
-    },
-    [formValues],
+    [],
   )
 
   const updateFilters = useCallback((nextFilters: Partial<ReadingMemoFilters>) => {
@@ -296,7 +207,6 @@ export const useReadingMemos = (
     setEditingMemoId(undefined)
     setFormValues(initialReadingMemoFormValues)
     setFormErrors(getInitialFormErrors())
-    setTouchedFields({})
     setSaveState({ status: 'idle' })
   }, [])
 
@@ -308,10 +218,11 @@ export const useReadingMemos = (
         return
       }
 
+      const nextFormValues = toReadingMemoFormValues(memo)
+
       setEditingMemoId(id)
-      setFormValues(toReadingMemoFormValues(memo))
-      setFormErrors({})
-      setTouchedFields({})
+      setFormValues(nextFormValues)
+      setFormErrors(validateReadingMemoForm(nextFormValues))
       setSaveState({ status: 'idle' })
     },
     [memos],
@@ -321,7 +232,6 @@ export const useReadingMemos = (
     setEditingMemoId(undefined)
     setFormValues(initialReadingMemoFormValues)
     setFormErrors(getInitialFormErrors())
-    setTouchedFields({})
     setSaveState({ status: 'idle' })
   }, [])
 
@@ -330,7 +240,6 @@ export const useReadingMemos = (
 
     if (!parseResult.success) {
       setFormErrors(parseResult.errors)
-      setTouchedFields(markAllFieldsTouched())
       setSaveState({ status: 'idle' })
       return
     }
@@ -367,7 +276,6 @@ export const useReadingMemos = (
       setEditingMemoId(undefined)
       setFormValues(initialReadingMemoFormValues)
       setFormErrors(getInitialFormErrors())
-      setTouchedFields({})
       setSaveState({ status: 'success' })
     } catch (error) {
       setSaveState({
@@ -390,7 +298,6 @@ export const useReadingMemos = (
           setEditingMemoId(undefined)
           setFormValues(initialReadingMemoFormValues)
           setFormErrors(getInitialFormErrors())
-          setTouchedFields({})
         }
 
         setDeleteState({ status: 'success' })
@@ -412,7 +319,6 @@ export const useReadingMemos = (
     filters,
     formValues,
     formErrors,
-    touchedFields,
     hasVisibleFormErrors,
     canSubmitForm,
     editingMemoId,
@@ -420,7 +326,6 @@ export const useReadingMemos = (
     saveState,
     deleteState,
     updateFormValue,
-    validateFormField,
     updateFilters,
     startCreate,
     startEdit,

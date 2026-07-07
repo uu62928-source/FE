@@ -1,1 +1,5 @@
 react-typescript-ai-coding-curriculum.md
+node_modules/
+dist/
+coverage/
+.vite/

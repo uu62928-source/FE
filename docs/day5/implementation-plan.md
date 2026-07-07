@@ -555,6 +555,26 @@ localStorageのstorage境界だけを実装してください。
 ## 実装チャンク7
 
 ```text
+次は本格UIに入る前に、domain / form / selectors / storage / hook の最小テストを追加してください。
+
+対象：
+- normalizeTags
+- validateReadingMemoForm
+- parseReadingMemoForm
+- createReadingMemo
+- updateReadingMemo
+- deleteReadingMemo
+- sortReadingMemosByUpdatedAt
+- filterReadingMemos
+- getAvailableTags
+- getReadingStatusCounts
+- parseStoredReadingMemos
+
+方針：
+- まずReact Testing Libraryは入れず、純粋関数中心にVitestでテストする
+- id生成と時刻は固定値でテストする
+- localStorage本体には触れず、storage parseとmock storageをテストする
+- UIコンポーネントはまだ実装しない
 最後に次のチャンクを提案して
 ```
 

@@ -435,6 +435,27 @@ Domain型、Form型、定数、タグ正規化、validation、Form値からCreat
 まだReactコンポーネント、hook、localStorageは実装しないでください。
 ```
 
+## 次の実装チャンク
+
+```text
+次はまだUI、hook、localStorageには進まず、
+Domain操作だけを実装してください。
+
+対象：
+- createReadingMemo
+- updateReadingMemo
+- deleteReadingMemo
+- sortReadingMemosByUpdatedAt
+
+方針：
+- createReadingMemoはCreateReadingMemoInputからReadingMemoを作る
+- updateReadingMemoはidとcreatedAtを維持し、updatedAtを更新する
+- deleteReadingMemoは指定idを除外する
+- sortReadingMemosByUpdatedAtはupdatedAtの新しい順に並べる
+- テストしやすいようにid生成と現在時刻は外から渡せるようにする
+- Reactコンポーネント、hook、localStorageはまだ実装しないでください。
+```
+
 ## 実装前の確認
 
 - [ ] 型とForm値の境界を説明できる

@@ -558,6 +558,136 @@ textarea {
   color: #704f2e;
 }
 
+.tag-editor {
+  display: grid;
+  gap: 10px;
+}
+
+.tag-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.tag-input-row button {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+
+.selected-tags {
+  display: grid;
+  gap: 7px;
+}
+
+.selected-tags p {
+  margin-bottom: 0;
+  color: #6b6258;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.selected-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selected-tag-button {
+  min-height: 30px;
+  border-color: #a1713d;
+  border-radius: 999px;
+  background: #a1713d;
+  color: #fffaf2;
+  padding: 5px 10px 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.selected-tag-button span {
+  margin-left: 7px;
+  font-size: 0.95em;
+}
+
+.tag-suggestions {
+  display: grid;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.tag-suggestion-toggle {
+  justify-self: start;
+  min-height: 34px;
+  border-color: #d8c8b7;
+  background: #fffaf2;
+  color: #704f2e;
+  padding: 6px 11px;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.tag-suggestion-toggle span {
+  margin-left: 8px;
+  color: #8a6a46;
+  font-size: 0.78rem;
+}
+
+.tag-suggestion-toggle[aria-expanded='true'] {
+  border-color: #a1713d;
+  background: #f4eadb;
+}
+
+.tag-suggestion-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.tag-suggestion-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tag-suggestion-heading p {
+  margin-bottom: 0;
+  color: #6b6258;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.tag-suggestion-heading span {
+  color: #8a7d70;
+  font-size: 0.78rem;
+}
+
+.tag-suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-suggestion-button {
+  min-height: 30px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: #f4eadb;
+  color: #704f2e;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.tag-suggestion-button[aria-pressed='true'] {
+  border-color: #a1713d;
+  background: #a1713d;
+  color: #fffaf2;
+}
+
+.tag-suggestion-empty {
+  color: #8a7d70;
+  font-size: 0.86rem;
+}
+
 .memo-card-actions {
   gap: 8px;
   justify-content: flex-end;

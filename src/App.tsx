@@ -90,6 +90,7 @@ export const App = () => {
 
       <section className="layout">
         <MemoForm
+          availableTags={availableTags}
           editingMemoId={editingMemoId}
           formValues={formValues}
           formErrors={formErrors}

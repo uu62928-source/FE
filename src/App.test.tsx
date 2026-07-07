@@ -23,12 +23,7 @@ const createMemo = (memo: Partial<ReadingMemo> = {}): ReadingMemo => {
     updatedAt: memo.updatedAt ?? '2026-07-01T00:00:00.000Z',
   }
 
-  return memo.rating === undefined
-    ? baseMemo
-    : {
-        ...baseMemo,
-        rating: memo.rating,
-      }
+  return memo.rating === undefined ? baseMemo : { ...baseMemo, rating: memo.rating }
 }
 
 const saveStoredMemos = (memos: ReadingMemo[]) => {
@@ -61,7 +56,10 @@ describe('App', () => {
       'reading',
     )
     await user.click(within(formRegion).getByRole('radio', { name: '評価 5/5' }))
-    await user.type(within(formRegion).getByLabelText('タグ'), '設計, TypeScript')
+    await user.type(within(formRegion).getByLabelText('タグ'), '設計')
+    await user.click(within(formRegion).getByRole('button', { name: '追加' }))
+    await user.type(within(formRegion).getByLabelText('タグ'), 'TypeScript')
+    await user.click(within(formRegion).getByRole('button', { name: '追加' }))
     await user.type(
       within(formRegion).getByLabelText('メモ本文'),
       '実践の指針をメモする。',
@@ -91,6 +89,90 @@ describe('App', () => {
       'aria-invalid',
       'true',
     )
+  })
+
+  it('既存タグを登録対象に追加して解除できる', async () => {
+    const user = userEvent.setup()
+    saveStoredMemos([createMemo({ tags: ['React', 'TypeScript'] })])
+
+    render(<App />)
+
+    expect(await screen.findByText('リファクタリング')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'React' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /既存タグから選ぶ/ }))
+
+    const reactTagButton = screen.getByRole('button', { name: 'React' })
+    const formRegion = screen.getByRole('region', { name: '読書メモを追加' })
+    const tagInput = within(formRegion).getByLabelText('タグ')
+
+    await user.click(reactTagButton)
+    expect(reactTagButton).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', { name: 'Reactを登録対象から外す' }),
+    ).toBeInTheDocument()
+    expect(tagInput).toHaveValue('')
+
+    await user.click(reactTagButton)
+    expect(reactTagButton).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      screen.queryByRole('button', { name: 'Reactを登録対象から外す' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('タグ入力欄の値から既存タグ候補を表示できる', async () => {
+    const user = userEvent.setup()
+    saveStoredMemos([
+      createMemo({
+        id: 'memo-1',
+        tags: ['Tag01', 'Tag02', 'Tag03', 'Tag04', 'Tag05', 'Tag06'],
+      }),
+      createMemo({
+        id: 'memo-2',
+        title: 'タグが多い本',
+        tags: ['Tag07', 'Tag08', 'Tag09', 'Tag10', 'Tag11', 'Tag12'],
+      }),
+    ])
+
+    render(<App />)
+
+    expect(await screen.findByText('リファクタリング')).toBeInTheDocument()
+
+    const formRegion = screen.getByRole('region', { name: '読書メモを追加' })
+    const tagInput = within(formRegion).getByLabelText('タグ')
+    await user.type(tagInput, '12')
+
+    const tag12Button = screen.getByRole('button', { name: 'Tag12' })
+    expect(screen.queryByRole('button', { name: 'Tag01' })).not.toBeInTheDocument()
+
+    await user.click(tag12Button)
+    expect(
+      screen.getByRole('button', { name: 'Tag12を登録対象から外す' }),
+    ).toBeInTheDocument()
+    expect(tagInput).toHaveValue('')
+  })
+
+  it('既存タグから選ぶボタンで既存タグを全件表示できる', async () => {
+    const user = userEvent.setup()
+    saveStoredMemos([
+      createMemo({
+        id: 'memo-1',
+        tags: ['Tag01', 'Tag02', 'Tag03', 'Tag04', 'Tag05', 'Tag06'],
+      }),
+      createMemo({
+        id: 'memo-2',
+        title: 'タグが多い本',
+        tags: ['Tag07', 'Tag08', 'Tag09', 'Tag10', 'Tag11', 'Tag12'],
+      }),
+    ])
+
+    render(<App />)
+
+    expect(await screen.findByText('リファクタリング')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /既存タグから選ぶ/ }))
+
+    expect(screen.getByRole('button', { name: 'Tag01' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tag12' })).toBeInTheDocument()
   })
 
   it('キーワード、状態、タグで一覧を絞り込める', async () => {
@@ -169,7 +251,9 @@ describe('App', () => {
     const dialog = screen.getByRole('dialog', {
       name: '読書メモを削除しますか？',
     })
-    expect(dialog).toHaveTextContent('「リファクタリング」を一覧から削除します。')
+    expect(dialog).toHaveTextContent(
+      '「リファクタリング」を一覧から削除します。',
+    )
 
     await user.click(within(dialog).getByRole('button', { name: 'キャンセル' }))
 

@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { readingStatusLabels, readingStatuses } from '../constants'
+import { normalizeTags } from '../form'
 import type {
   AsyncState,
   UseReadingMemosResult,
@@ -9,10 +11,12 @@ import type {
   ReadingMemoFormValues,
   ReadingMemoId,
   ReadingStatus,
+  Tag,
 } from '../types'
 import { getRatingLabel } from './display'
 
 type MemoFormProps = {
+  availableTags: Tag[]
   editingMemoId: ReadingMemoId | undefined
   formValues: ReadingMemoFormValues
   formErrors: ReadingMemoFormErrors
@@ -28,7 +32,207 @@ type RatingInputProps = {
   onChange: (value: ReadingMemoFormValues['rating']) => void
 }
 
+type TagEditorProps = {
+  availableTags: Tag[]
+  tagsText: string
+  error: string | undefined
+  onChange: (value: ReadingMemoFormValues['tagsText']) => void
+}
+
 const starIndexes = [0, 1, 2, 3, 4] as const
+
+const formatTagsText = (tags: Tag[]) => tags.join(', ')
+
+const includesTag = (tags: readonly Tag[], tag: Tag) => {
+  const normalizedTag = tag.toLowerCase()
+
+  return tags.some((currentTag) => currentTag.toLowerCase() === normalizedTag)
+}
+
+const addTag = (tagsText: string, tag: Tag) => {
+  const nextTags = normalizeTags(formatTagsText([...normalizeTags(tagsText), tag]))
+
+  return formatTagsText(nextTags)
+}
+
+const removeTag = (tagsText: string, tag: Tag) => {
+  const normalizedTag = tag.toLowerCase()
+  const nextTags = normalizeTags(tagsText).filter(
+    (currentTag) => currentTag.toLowerCase() !== normalizedTag,
+  )
+
+  return formatTagsText(nextTags)
+}
+
+const getMatchingTags = (availableTags: readonly Tag[], keyword: string) => {
+  const normalizedKeyword = keyword.trim().toLowerCase()
+
+  if (normalizedKeyword.length === 0) {
+    return []
+  }
+
+  return availableTags.filter((tag) =>
+    tag.toLowerCase().includes(normalizedKeyword),
+  )
+}
+
+const TagEditor = ({
+  availableTags,
+  tagsText,
+  error,
+  onChange,
+}: TagEditorProps) => {
+  const [draftTag, setDraftTag] = useState('')
+  const [isExpanded, setIsExpanded] = useState(false)
+  const selectedTags = normalizeTags(tagsText)
+  const matchingTags = getMatchingTags(availableTags, draftTag)
+  const canAddDraftTag = draftTag.trim().length > 0
+
+  const handleAddTag = (tag: Tag) => {
+    onChange(addTag(tagsText, tag))
+    setDraftTag('')
+  }
+
+  const handleRemoveTag = (tag: Tag) => {
+    onChange(removeTag(tagsText, tag))
+  }
+
+  return (
+    <div className="tag-editor">
+      <div className="selected-tags" aria-label="登録対象タグ">
+        <p>登録対象タグ</p>
+        {selectedTags.length === 0 ? (
+          <span className="tag-suggestion-empty">
+            まだ登録対象のタグはありません。
+          </span>
+        ) : (
+          <div className="selected-tag-list">
+            {selectedTags.map((tag) => (
+              <button
+                className="selected-tag-button"
+                type="button"
+                key={tag}
+                onClick={() => handleRemoveTag(tag)}
+                aria-label={`${tag}を登録対象から外す`}
+              >
+                {tag}
+                <span aria-hidden="true">×</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="tag-input-row">
+        <input
+          id="memo-tags"
+          value={draftTag}
+          onChange={(event) => {
+            setDraftTag(event.target.value)
+            setIsExpanded(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') {
+              return
+            }
+
+            event.preventDefault()
+
+            if (canAddDraftTag) {
+              handleAddTag(draftTag)
+            }
+          }}
+          placeholder="タグを1つ入力"
+          aria-invalid={error !== undefined}
+          aria-describedby={error === undefined ? undefined : 'memo-tags-error'}
+        />
+        <button
+          type="button"
+          onClick={() => handleAddTag(draftTag)}
+          disabled={!canAddDraftTag}
+        >
+          追加
+        </button>
+      </div>
+
+      {draftTag.trim().length > 0 && (
+        <div className="tag-suggestions" aria-label="入力した値からタグ候補">
+          {matchingTags.length === 0 ? (
+            <span className="tag-suggestion-empty">
+              一致する既存タグはありません。追加ボタンで登録対象にできます。
+            </span>
+          ) : (
+            <div className="tag-suggestion-list">
+              {matchingTags.map((tag) => {
+                const isSelected = includesTag(selectedTags, tag)
+
+                return (
+                  <button
+                    className="tag-suggestion-button"
+                    type="button"
+                    key={tag}
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      isSelected ? handleRemoveTag(tag) : handleAddTag(tag)
+                    }
+                  >
+                    {tag}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="tag-suggestions">
+        <button
+          className="tag-suggestion-toggle"
+          type="button"
+          aria-expanded={isExpanded}
+          aria-controls="memo-tag-suggestions-panel"
+          disabled={availableTags.length === 0}
+          onClick={() => setIsExpanded((current) => !current)}
+        >
+          既存タグから選ぶ
+          {availableTags.length > 0 && <span>{availableTags.length}件</span>}
+        </button>
+
+        {availableTags.length === 0 ? (
+          <span className="tag-suggestion-empty">
+            まだ既存タグはありません。手入力で追加できます。
+          </span>
+        ) : isExpanded ? (
+          <div
+            className="tag-suggestion-panel"
+            id="memo-tag-suggestions-panel"
+            aria-label="既存タグ一覧"
+          >
+            <div className="tag-suggestion-list">
+              {availableTags.map((tag) => {
+                const isSelected = includesTag(selectedTags, tag)
+
+                return (
+                  <button
+                    className="tag-suggestion-button"
+                    type="button"
+                    key={tag}
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      isSelected ? handleRemoveTag(tag) : handleAddTag(tag)
+                    }
+                  >
+                    {tag}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
 
 const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
   const selectedRating = value === '' ? undefined : Number(value)
@@ -68,7 +272,9 @@ const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
                 role="radio"
                 aria-label={getRatingLabel(halfValue)}
                 aria-checked={selectedRating === halfValue}
-                onClick={() => onChange(String(halfValue) as ReadingMemoFormValues['rating'])}
+                onClick={() =>
+                  onChange(String(halfValue) as ReadingMemoFormValues['rating'])
+                }
               />
               <button
                 className="rating-picker-hit rating-picker-hit-right"
@@ -76,7 +282,9 @@ const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
                 role="radio"
                 aria-label={getRatingLabel(fullValue)}
                 aria-checked={selectedRating === fullValue}
-                onClick={() => onChange(String(fullValue) as ReadingMemoFormValues['rating'])}
+                onClick={() =>
+                  onChange(String(fullValue) as ReadingMemoFormValues['rating'])
+                }
               />
             </span>
           )
@@ -95,6 +303,7 @@ const RatingInput = ({ value, error, onChange }: RatingInputProps) => {
 }
 
 export const MemoForm = ({
+  availableTags,
   editingMemoId,
   formValues,
   formErrors,
@@ -216,15 +425,11 @@ export const MemoForm = ({
 
       <div className="field">
         <label htmlFor="memo-tags">タグ</label>
-        <input
-          id="memo-tags"
-          value={formValues.tagsText}
-          onChange={(event) => updateFormValue('tagsText', event.target.value)}
-          placeholder="設計, TypeScript"
-          aria-invalid={formErrors.tagsText !== undefined}
-          aria-describedby={
-            formErrors.tagsText === undefined ? undefined : 'memo-tags-error'
-          }
+        <TagEditor
+          availableTags={availableTags}
+          tagsText={formValues.tagsText}
+          error={formErrors.tagsText}
+          onChange={(value) => updateFormValue('tagsText', value)}
         />
         {formErrors.tagsText !== undefined && (
           <p className="field-error" id="memo-tags-error">
